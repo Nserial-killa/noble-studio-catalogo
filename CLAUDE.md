@@ -28,7 +28,8 @@ js/render.js             Construye sectores, destacado, grupos, tarjetas y mensa
 js/video.js              Vistas previas (mouse en escritorio, scroll en móvil) y visor <dialog>
 data/categories.json     Sectores (el orden = orden de tarjetas y grupos)
 data/projects.json       Proyectos
-assets/brand/            Logo (logo-noblestudio.png)
+assets/brand/            Logo oficial (logo-noblestudio.png, original) y sus derivados:
+                         logo-ns.webp (encabezado), favicon.png, apple-touch-icon.png
 assets/videos/*.mp4      Grabaciones originales (no se publican: .vercelignore)
 assets/videos/web/       Versión web (<nombre>.mp4: ≤1280 px, <4 MB, audio solo si está en CON_AUDIO) → campo "video"
 assets/videos/previa/    Vista previa de las tarjetas (<nombre>.mp4, 480p) → campo "previa"
@@ -64,7 +65,7 @@ Contraste (WCAG AA pide 4.5:1 en texto normal):
 Bordes casi rectos: 4px en botones y 6–8px en tarjetas. **Nada de degradados, emojis ni sombras exageradas.**
 
 ### Estructura de la página (de arriba a abajo)
-1. **Encabezado oscuro** (`#14171C`): monograma "NS" en un cuadro con borde dorado, el nombre "Noble Studio" y un botón dorado "Solicitar propuesta" que baja al contacto.
+1. **Encabezado oscuro** (`#14171C`): logo oficial (monograma NS, `assets/brand/logo-ns.webp`) en un cuadro con borde dorado, el nombre "Noble Studio" y un botón dorado "Solicitar propuesta" que baja al contacto.
 2. **Portada oscura**, continuación del encabezado:
    - línea pequeña en mono dorado: "Catálogo de proyectos · Edición 2026";
    - título "Trabajo hecho a la medida de cada negocio." (≈76px en escritorio, 38px en móvil, peso 600, interletrado `-0.03em`);
@@ -134,6 +135,7 @@ La revisión completa (esquema, archivos, campos pendientes, privacidad y contra
 - **Tailwind por CDN inserta sus estilos base después de `styles.css`.** Su regla `[type='button'] { background-color: transparent }` pesa lo mismo que una clase. Por eso los componentes que son `<button>` con fondo propio llevan más especificidad: `button.sector`, `button.medio` y `.boton.boton--dorado`. Si un botón nuevo sale sin fondo, la causa es esta.
 - **Márgenes del contenedor:** `.contenedor` deja 20 px de margen hasta 1023 px y 40 px desde 1024 px. A 768 px eso da 728 px útiles, lo justo para dos columnas de `minmax(340px, 1fr)`; con 40 px de margen quedaría una sola.
 - **Aviso en la consola:** Tailwind por CDN siempre muestra "should not be used in production". Es esperado: el stack elegido no tiene paso de build.
+- **Logo:** los derivados salen del original con ImageMagick: `-trim` quita el margen transparente, y después se redimensiona (96 px de alto para el encabezado, 64×64 sobre un cuadro tinta para el favicon, 180×180 para iPhone). Si cambia el logo, hay que regenerar los tres.
 - **Colores duplicados:** los colores viven en dos lugares, `tailwind.config` (en `index.html`) y las variables de `:root` (en `styles.css`). Se cambian juntos.
 - **Videos nuevos:** se usa `bash scripts/optimizar-media.sh assets/videos/<nombre>.mp4` (ver la skill `optimize-media`). Si la grabación muestra la barra del navegador, antes se agrega el recorte a la tabla `RECORTE_SUPERIOR` del script.
 - **Audio:** los videos web van sin audio, salvo los de la lista `CON_AUDIO` del script. Hoy solo Cotiza, que tiene música: su versión web lleva AAC y suena en el visor. Las vistas previas y el destacado siempre van silenciados.

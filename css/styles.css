@@ -108,10 +108,10 @@
 
 
 /* -------------------------------------------------------------------------
-   4. Monograma "NS" del encabezado
+   4. Logo del encabezado: monograma NS oficial dentro de un cuadro
    ------------------------------------------------------------------------- */
 .monograma {
-  /* Cuadro de 40×40 con las letras centradas. */
+  /* Cuadro de 40×40 con borde dorado y el logo centrado. */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -119,10 +119,12 @@
   height: 40px;
   border: 1.5px solid var(--dorado);
   border-radius: 4px;
-  color: var(--dorado);
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.02em;
+}
+/* La imagen del logo: 28 px de alto; el ancho se calcula solo para no deformarla. */
+.monograma img {
+  display: block;
+  height: 28px;
+  width: auto;
 }
 
 

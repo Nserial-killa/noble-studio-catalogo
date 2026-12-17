@@ -18,9 +18,11 @@
   <!-- Descripción breve (la usan algunas apps de mensajería al compartir el enlace). -->
   <meta name="description" content="Proyectos realizados por Noble Studio, agrupados por sector.">
 
-  <!-- Ícono de la pestaña: el monograma "NS" dibujado como SVG dentro de la propia URL (data:),
-       así no hace falta un archivo aparte. Cuadro tinta con borde y letras doradas. -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='4' fill='%2314171C' stroke='%23B8913A' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial,sans-serif' font-size='13' font-weight='700' fill='%23B8913A' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
+  <!-- Ícono de la pestaña: el logo oficial (monograma NS) sobre un cuadro tinta con borde dorado.
+       Se genera a partir de assets/brand/logo-noblestudio.png (ver CLAUDE.md). -->
+  <link rel="icon" href="assets/brand/favicon.png" type="image/png" sizes="64x64">
+  <!-- Ícono para cuando alguien guarda el sitio en la pantalla de inicio de un iPhone o iPad. -->
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 
   <!-- FUENTES (Google Fonts).
        preconnect abre la conexión con los servidores de fuentes antes de pedirlas, para que carguen antes.
@@ -93,10 +95,15 @@
 
     <!-- 1. ENCABEZADO -->
     <header class="contenedor flex items-center justify-between gap-4 py-5">
-      <!-- Marca: monograma "NS" en un cuadro con borde dorado + nombre del estudio. -->
+      <!-- Marca: logo oficial (monograma NS) en un cuadro con borde dorado + nombre del estudio. -->
       <p class="flex items-center gap-3">
-        <!-- aria-hidden: el monograma es decorativo; el nombre ya se lee al lado. -->
-        <span class="monograma" aria-hidden="true">NS</span>
+        <!-- El logo es una versión liviana y recortada del original (logo-ns.webp, 3 KB).
+             alt="": es decorativo, porque el nombre "Noble Studio" ya se lee al lado;
+             así el lector de pantalla no dice el nombre dos veces.
+             width/height reservan el espacio antes de que cargue la imagen. -->
+        <span class="monograma">
+          <img src="assets/brand/logo-ns.webp" alt="" width="20" height="28">
+        </span>
         <span class="text-lg font-semibold tracking-tight">Noble Studio</span>
       </p>
       <!-- Botón que baja hasta la sección de contacto.
