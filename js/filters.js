@@ -3,7 +3,6 @@
      - Agrupar los proyectos por categoría.
      - Decidir qué sectores mostrar (solo los que tienen proyectos).
      - Leer y escribir el sector elegido en la URL (?categoria=slug).
-     - Construir el enlace de la vista actual (para el aviso de enlace).
    Todo lo que dibuja en la página está en render.js.
    ========================================================================= */
 
@@ -78,7 +77,7 @@ export function leerCategoriaDeUrl(slugsValidos) {
  * @param {string} slug - Sector de la vista.
  * @returns {string} Enlace absoluto, listo para copiar y compartir.
  */
-export function construirEnlaceDeVista(slug) {
+function construirEnlaceDeVista(slug) {
   // Partimos de la dirección actual de la página.
   const url = new URL(window.location.href);
 
@@ -102,7 +101,7 @@ export function construirEnlaceDeVista(slug) {
  * @param {string} slug - Sector elegido.
  */
 export function escribirCategoriaEnUrl(slug) {
-  // Usamos la misma construcción que el aviso de enlace.
+  // Armamos el enlace de la nueva vista (sin el "#..." del final).
   const nuevoEnlace = construirEnlaceDeVista(slug);
 
   // Si la URL no cambió (clic en el sector ya activo), no hacemos nada,

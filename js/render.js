@@ -1,9 +1,9 @@
 /* =========================================================================
    render.js — Funciones que dibujan contenido en la página:
-     - Tarjetas de sector (los filtros de la portada).
+     - Botones de filtro por sector (la barra fija).
      - Proyecto destacado.
      - Grupos por sector, con sus tarjetas de proyecto.
-     - Aviso de enlace, mensaje de estado y mensaje de error.
+     - Mensaje de estado y mensaje de error.
    Regla de seguridad: los datos del JSON se insertan SIEMPRE con
    textContent, propiedades (como .href) o setAttribute, nunca con innerHTML.
    Así, aunque un texto contenga "<script>", se muestra como texto y no se ejecuta.
@@ -22,9 +22,8 @@ const ETIQUETAS_TIPO = {
   privado: 'Acceso privado',
 };
 
-// Textos de la tarjeta "Todos". No vienen del JSON porque no es una categoría real.
-const NOMBRE_TODOS = 'Todos los proyectos';
-const DESCRIPCION_TODOS = 'El catálogo completo, ordenado por sector.';
+// Texto del botón "Todos". No viene del JSON porque no es una categoría real.
+const NOMBRE_TODOS = 'Todos';
 
 
 // =========================================================================
@@ -45,20 +44,6 @@ function crearElemento(etiqueta, clases = '', texto = '') {
   if (clases) elemento.className = clases;
   if (texto) elemento.textContent = texto;
   return elemento;
-}
-
-
-/**
- * Da formato al contador de proyectos, con dos dígitos y en singular o plural.
- * Ejemplos: 1 -> "01 proyecto", 3 -> "03 proyectos".
- * @param {number} cantidad - Número de proyectos.
- * @returns {string} Texto del contador.
- */
-function formatearContador(cantidad) {
-  // padStart(2, '0') rellena con un cero a la izquierda hasta tener 2 cifras.
-  const numero = String(cantidad).padStart(2, '0');
-  const palabra = cantidad === 1 ? 'proyecto' : 'proyectos';
-  return `${numero} ${palabra}`;
 }
 
 
@@ -179,48 +164,30 @@ function crearAccion(proyecto) {
 
 
 // =========================================================================
-// Tarjetas de sector (filtros)
+// Botones de filtro por sector
 // =========================================================================
 
 /**
- * Crea las tarjetas de sector: "Todos los proyectos" + una por categoría visible.
- * @param {HTMLElement} contenedor - Elemento donde van las tarjetas (#sectores).
- * @param {Array<{slug: string, nombre: string, descripcion: string}>} categorias - Sectores con proyectos.
- * @param {Map<string, Array<object>>} proyectosPorCategoria - Proyectos agrupados por slug.
- * @param {number} total - Cantidad total de proyectos (para la tarjeta "Todos").
+ * Crea los botones de filtro: "Todos" + uno por sector con proyectos.
+ * Muestran solo el nombre (sin cantidades ni descripciones), para que la
+ * barra sea compacta y quepa fija arriba de la página.
+ * @param {HTMLElement} contenedor - Elemento donde van los botones (#filtros).
+ * @param {Array<{slug: string, nombre: string}>} categorias - Sectores con proyectos.
  * @param {(slug: string) => void} alSeleccionar - Función que se llama al elegir un sector.
  */
-export function renderizarSectores(contenedor, categorias, proyectosPorCategoria, total, alSeleccionar) {
-  // Opciones a dibujar: primero "Todos", luego cada sector con su cantidad.
-  const opciones = [
-    { slug: CATEGORIA_TODOS, nombre: NOMBRE_TODOS, descripcion: DESCRIPCION_TODOS, cantidad: total },
-    ...categorias.map((categoria) => ({
-      ...categoria, // Copia slug, nombre y descripcion.
-      cantidad: proyectosPorCategoria.get(categoria.slug).length,
-    })),
-  ];
+export function renderizarFiltros(contenedor, categorias, alSeleccionar) {
+  // Opciones a dibujar: primero "Todos", luego cada sector en el orden de categories.json.
+  const opciones = [{ slug: CATEGORIA_TODOS, nombre: NOMBRE_TODOS }, ...categorias];
 
   // Creamos un <button> por opción.
   const botones = opciones.map((opcion) => {
-    const boton = crearElemento('button', 'sector');
+    const boton = crearElemento('button', 'filtro', opcion.nombre);
     // type="button" evita comportamientos de formulario por defecto.
     boton.type = 'button';
-    // La tarjeta "Todos" lleva una clase extra: en móvil ocupa todo el ancho.
-    if (opcion.slug === CATEGORIA_TODOS) {
-      boton.classList.add('sector--todos');
-    }
-    // Guardamos el slug en un atributo data-* para saber qué tarjeta es.
+    // Guardamos el slug en un atributo data-* para saber qué botón es.
     boton.dataset.slug = opcion.slug;
-    // aria-pressed indica si la tarjeta está activa; empieza en "false".
+    // aria-pressed indica si el botón está activo; empieza en "false".
     boton.setAttribute('aria-pressed', 'false');
-
-    // Contenido: contador, nombre y descripción.
-    boton.append(
-      crearElemento('span', 'sector__contador', formatearContador(opcion.cantidad)),
-      crearElemento('span', 'sector__nombre', opcion.nombre),
-      crearElemento('span', 'sector__descripcion', opcion.descripcion)
-    );
-
     // Al hacer clic (o pulsar Enter/Espacio, que los botones ya soportan)
     // avisamos a main.js qué sector se eligió.
     boton.addEventListener('click', () => alSeleccionar(opcion.slug));
@@ -233,15 +200,27 @@ export function renderizarSectores(contenedor, categorias, proyectosPorCategoria
 
 
 /**
- * Marca como activa la tarjeta del sector indicado y desmarca las demás.
- * El CSS pinta la tarjeta activa leyendo aria-pressed="true".
- * @param {HTMLElement} contenedor - Elemento que contiene las tarjetas.
+ * Marca como activo el botón del sector indicado y desmarca los demás.
+ * El CSS pinta el botón activo leyendo aria-pressed="true".
+ * Si el botón activo quedó fuera de la vista (en móvil la fila se desliza),
+ * la fila se desplaza para mostrarlo.
+ * @param {HTMLElement} contenedor - Elemento que contiene los botones.
  * @param {string} slugActivo - Sector seleccionado.
  */
-export function marcarSectorActivo(contenedor, slugActivo) {
-  for (const boton of contenedor.querySelectorAll('.sector')) {
-    // true solo para la tarjeta cuyo slug coincide.
-    boton.setAttribute('aria-pressed', String(boton.dataset.slug === slugActivo));
+export function marcarFiltroActivo(contenedor, slugActivo) {
+  for (const boton of contenedor.querySelectorAll('.filtro')) {
+    const activo = boton.dataset.slug === slugActivo;
+    // true solo para el botón cuyo slug coincide.
+    boton.setAttribute('aria-pressed', String(activo));
+    if (activo) {
+      // Desplazamos SOLO la fila de botones (no la página), calculando cuánto
+      // hace falta para que el botón quede dentro del área visible de la fila.
+      const izquierda = boton.offsetLeft - contenedor.offsetLeft;
+      const derecha = izquierda + boton.offsetWidth;
+      if (izquierda < contenedor.scrollLeft || derecha > contenedor.scrollLeft + contenedor.clientWidth) {
+        contenedor.scrollLeft = izquierda - 20; // 20 px de aire a la izquierda.
+      }
+    }
   }
 }
 
@@ -406,14 +385,13 @@ export function renderizarGrupos(contenedor, categorias, proyectosPorCategoria) 
     const idTitulo = `grupo-${categoria.slug}`;
     grupo.setAttribute('aria-labelledby', idTitulo);
 
-    // --- Encabezado: borde superior de 2 px, nombre + contador a la izquierda
-    //     y descripción a la derecha (debajo, en móvil). ---
+    // --- Encabezado: borde superior de 2 px, nombre del sector a la izquierda
+    //     y descripción a la derecha (debajo, en móvil). Sin contador. ---
     const encabezado = crearElemento(
       'div',
       'grupo__encabezado mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-10'
     );
 
-    const izquierda = crearElemento('div');
     // Nombre del sector: 32 px, peso 600.
     const titulo = crearElemento(
       'h2',
@@ -421,13 +399,6 @@ export function renderizarGrupos(contenedor, categorias, proyectosPorCategoria) 
       categoria.nombre
     );
     titulo.id = idTitulo;
-    // Contador en mono dorado (dorado de texto: 4.55:1 sobre el gris cálido).
-    const contador = crearElemento(
-      'p',
-      'mt-1 font-mono text-sm text-dorado-texto',
-      formatearContador(proyectos.length)
-    );
-    izquierda.append(titulo, contador);
 
     // Descripción del sector, alineada a la derecha desde md.
     const descripcion = crearElemento(
@@ -435,7 +406,7 @@ export function renderizarGrupos(contenedor, categorias, proyectosPorCategoria) 
       'max-w-sm text-secundario md:text-right',
       categoria.descripcion
     );
-    encabezado.append(izquierda, descripcion);
+    encabezado.append(titulo, descripcion);
 
     // --- Cuadrícula de tarjetas ---
     const lista = crearElemento('ul', 'cuadricula');
@@ -453,16 +424,6 @@ export function renderizarGrupos(contenedor, categorias, proyectosPorCategoria) 
 // =========================================================================
 // Mensajes
 // =========================================================================
-
-/**
- * Muestra el enlace de la vista actual en el aviso de enlace.
- * @param {HTMLElement} elemento - El <code id="enlace-vista">.
- * @param {string} enlace - Enlace completo de la vista.
- */
-export function mostrarEnlaceDeVista(elemento, enlace) {
-  elemento.textContent = enlace;
-}
-
 
 /**
  * Actualiza el texto de estado, que se anuncia a los lectores de pantalla.

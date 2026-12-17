@@ -115,8 +115,8 @@
       </a>
     </header>
 
-    <!-- 2. PORTADA -->
-    <section aria-labelledby="titulo-portada" class="contenedor pb-16 pt-12 md:pb-24 md:pt-20">
+    <!-- 2. PORTADA. Poco margen abajo (pb-6 / pb-10): justo debajo empieza la barra de filtros. -->
+    <section aria-labelledby="titulo-portada" class="contenedor pb-6 pt-12 md:pb-10 md:pt-20">
       <!-- Línea pequeña en mono dorado (dorado sobre tinta: 6.1:1). -->
       <p class="font-mono text-xs uppercase tracking-[0.12em] text-dorado md:text-sm">
         Catálogo de proyectos · Edición 2026
@@ -133,37 +133,26 @@
       <p class="mt-6 max-w-xl text-lg text-suave-oscuro">
         Elegí un sector para ver los proyectos que más se parecen a lo que necesitás.
       </p>
-
-      <!-- TARJETAS DE SECTOR (funcionan como filtro). js/render.js crea un <button> por cada una.
-           role="group" + aria-label agrupan los botones para los lectores de pantalla.
-           Cuadrícula: 2 columnas en móvil (la tarjeta "Todos" ocupa las dos) y 5 en escritorio (lg). -->
-      <div id="sectores" role="group" aria-label="Filtrar proyectos por sector"
-           class="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-5"></div>
     </section>
   </div>
+
+  <!-- ===================================================================
+       BARRA DE FILTROS POR SECTOR. Va FUERA de la portada y como hija directa
+       de <body> para poder quedar fija arriba (position: sticky) mientras se
+       recorre toda la página. js/render.js crea un <button> por sector.
+       <nav> + aria-label: los lectores de pantalla la anuncian como navegación.
+       =================================================================== -->
+  <nav id="barra-filtros" aria-label="Filtrar proyectos por sector" class="barra-filtros">
+    <!-- role="group" agrupa los botones. En móvil la fila se desliza de lado
+         si no entran todos (ver .filtros en css/styles.css). -->
+    <div id="filtros" role="group" class="contenedor filtros"></div>
+  </nav>
 
   <!-- ===================================================================
        CONTENIDO PRINCIPAL. Su id es el destino de "Saltar al contenido";
        tabindex="-1" permite que reciba el foco al saltar hacia él.
        =================================================================== -->
   <main id="contenido" tabindex="-1" class="focus:outline-none">
-
-    <!-- 3. AVISO DE ENLACE: muestra el enlace de la vista actual para copiarlo y mandarlo al cliente. -->
-    <div class="border-b border-borde-claro bg-calido">
-      <div class="contenedor flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
-        <!-- Etiqueta del enlace. -->
-        <p class="shrink-0 text-sm text-secundario">Enlace de esta vista:</p>
-        <!-- El enlace en sí, en mono. js/main.js lo actualiza cada vez que cambia el sector.
-             break-all permite partirlo en cualquier carácter si no cabe en móvil. -->
-        <code id="enlace-vista" class="min-w-0 flex-1 break-all font-mono text-sm text-tinta"></code>
-        <!-- Botón para copiar el enlace al portapapeles. -->
-        <button type="button" id="copiar-enlace" class="boton boton--borde boton--accion shrink-0">
-          Copiar enlace
-        </button>
-        <!-- Confirmación de la copia. aria-live la anuncia a los lectores de pantalla. -->
-        <p id="estado-copia" aria-live="polite" class="text-sm text-tenue sm:w-32"></p>
-      </div>
-    </div>
 
     <!-- ESTADO: anuncia cuántos proyectos se muestran al cambiar de sector.
          sr-only lo oculta a la vista pero lo deja disponible para lectores de pantalla. -->

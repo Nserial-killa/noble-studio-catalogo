@@ -4,7 +4,7 @@
    Tailwind (por CDN) se encarga de la maquetación general (márgenes,
    cuadrículas, tamaños de letra). Aquí van:
      - los colores del diseño como variables,
-     - los componentes que se repiten (botones, tarjetas, sectores),
+     - los componentes que se repiten (botones, filtros, tarjetas),
      - lo que Tailwind no cubre cómodo (foco, estados, video, ventana emergente).
    Regla del diseño: bordes casi rectos (4 px en botones, 6–8 px en tarjetas),
    sin degradados ni sombras exageradas.
@@ -233,77 +233,75 @@
 
 
 /* -------------------------------------------------------------------------
-   7. Tarjetas de sector (filtros de la portada)
-   Son <button> con aria-pressed: el estado activo se pinta leyendo ese
+   7. Barra de filtros por sector
+   Fila de botones compactos que queda fija arriba al bajar por la página.
+   Los botones son <button> con aria-pressed: el activo se pinta leyendo ese
    atributo, así el estilo y la accesibilidad nunca se desincronizan.
-   Se escribe "button.sector" (etiqueta + clase) para ganarle a los estilos
-   base de Tailwind, que dejan transparente el fondo de los botones.
    ------------------------------------------------------------------------- */
-button.sector {
+
+/* La barra: mismo fondo tinta que la portada, con una línea fina abajo.
+   position: sticky + top: 0 la deja pegada al borde superior de la ventana
+   cuando se baja; funciona porque es hija directa de <body>.
+   z-index la pone por encima de las tarjetas al pasar sobre ellas. */
+.barra-filtros {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--tinta);
+  border-bottom: 1px solid var(--borde-oscuro);
+}
+
+/* La fila de botones. En móvil, si no entran, se desliza de lado
+   (overflow-x: auto) en vez de partirse en varias líneas, para que la
+   barra fija ocupe poco alto. El padding vertical deja espacio al contorno
+   de foco, que de otro modo el overflow recortaría. */
+.filtros {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  min-height: 132px;
-  padding: 1.125rem;
+  gap: 8px;
+  overflow-x: auto;
+  padding-block: 12px;
+  scrollbar-width: none;          /* Oculta la barra de desplazamiento (Firefox). */
+  -webkit-overflow-scrolling: touch;
+}
+/* Oculta la barra de desplazamiento en Chrome y Safari: se desliza con el dedo
+   y el último botón cortado en el borde ya indica que hay más. */
+.filtros::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cada botón de filtro: solo el nombre, borde fino y sin fondo.
+   "button.filtro" (etiqueta + clase) le gana a los estilos base de Tailwind,
+   que dejan transparente el fondo de los botones. */
+button.filtro {
+  flex-shrink: 0;            /* No se aplastan: si no entran, la fila se desliza. */
+  min-height: 44px;          /* Tamaño cómodo para tocar con el dedo. */
+  padding-inline: 18px;
   border: 1px solid var(--borde-oscuro);
-  border-radius: 6px;
-  background: var(--superficie);
-  color: #fff;
-  text-align: left;
+  border-radius: 4px;        /* Bordes casi rectos, como el resto de botones. */
+  background: transparent;
+  color: var(--suave-oscuro); /* Gris claro sobre tinta: 11.3:1. */
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;       /* "Aplicaciones web" en una sola línea. */
   cursor: pointer;
   transition: background-color 150ms, border-color 150ms, color 150ms;
 }
-/* Inactiva + mouse encima: el borde se vuelve dorado como pista. */
-.sector:hover {
+/* Inactivo + mouse encima: borde dorado y texto blanco como pista. */
+button.filtro:hover {
   border-color: var(--dorado);
+  color: #fff;
 }
-
-/* Contador "03 proyectos" en mono dorado (5.4:1 sobre la superficie). */
-.sector__contador {
-  font-family: "IBM Plex Mono", ui-monospace, monospace;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--dorado);
-}
-/* Nombre del sector. */
-.sector__nombre {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-/* Descripción corta en gris tenue (7.2:1 sobre la superficie).
-   margin-top: auto la empuja al fondo de la tarjeta. */
-.sector__descripcion {
-  margin-top: auto;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--tenue-oscuro);
-}
-
-/* ACTIVA: fondo dorado y TODO el texto en tinta (los grises no pasan sobre dorado). */
-.sector[aria-pressed="true"] {
+/* ACTIVO: fondo dorado con texto tinta (6.1:1). */
+button.filtro[aria-pressed="true"] {
   background: var(--dorado);
   border-color: var(--dorado);
   color: var(--tinta);
 }
-.sector[aria-pressed="true"] .sector__contador,
-.sector[aria-pressed="true"] .sector__descripcion {
-  color: var(--tinta);
-}
 
-/* En móvil la tarjeta "Todos los proyectos" ocupa las dos columnas
-   y es más baja, porque está sola en su fila. */
-.sector--todos {
-  grid-column: span 2;
-  min-height: 0;
-}
-/* Desde 1024 px (lg) las cinco tarjetas van en una fila. */
-@media (min-width: 1024px) {
-  .sector--todos {
-    grid-column: span 1;
-    min-height: 132px;
-  }
+/* Al saltar al contenido (o al subir tras elegir un sector), el comienzo
+   del <main> queda debajo de la barra fija y no tapado por ella. */
+#contenido {
+  scroll-margin-top: 72px;
 }
 
 

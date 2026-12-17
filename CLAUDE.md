@@ -43,7 +43,7 @@ docs/project-schema.md   Esquema de los JSON y reglas de validación
 
 ### Tipografía
 - **IBM Plex Sans** (400, 500, 600, 700) para todo.
-- **IBM Plex Mono** para contadores, números y datos pequeños (líneas de etiqueta, tecnologías, ficha del destacado).
+- **IBM Plex Mono** para números y datos pequeños (líneas de etiqueta, tecnologías, ficha del destacado).
 
 ### Colores
 | Uso | Color |
@@ -70,11 +70,16 @@ Bordes casi rectos: 4px en botones y 6–8px en tarjetas. **Nada de degradados, 
    - línea pequeña en mono dorado: "Catálogo de proyectos · Edición 2026";
    - título "Trabajo hecho a la medida de cada negocio." (≈76px en escritorio, 38px en móvil, peso 600, interletrado `-0.03em`);
    - párrafo: "Elegí un sector para ver los proyectos que más se parecen a lo que necesitás.";
-   - **tarjetas de sector**, que funcionan como filtro: "Todos" más una por categoría con proyectos. Cada una muestra el contador en mono ("03 proyectos" / "01 proyecto", con dos dígitos), el nombre y la descripción. Inactiva: fondo `#1E2229`, borde `#2E333B`, texto blanco. Activa: fondo `#B8913A`, texto `#14171C`. Son `<button>` con `aria-pressed`.
-3. **Aviso de enlace**: franja gris cálida con el enlace de la vista actual (la base, o `?categoria=slug`), para copiarlo y mandárselo al cliente.
+3. **Barra de filtros por sector**, hija directa de `<body>` para que `position: sticky` la deje fija arriba al bajar:
+   - Fondo tinta, continuación de la portada, con una línea fina `#2E333B` abajo.
+   - Botones compactos con **solo el nombre**: "Todos" más uno por categoría con proyectos. Sin contadores ni descripciones.
+   - Inactivo: borde `#2E333B`, texto `#C9CDD3`, fondo transparente; con el mouse encima, borde dorado. Activo: fondo `#B8913A`, texto `#14171C`.
+   - Son `<button>` con `aria-pressed`.
+   - En móvil la fila no se parte: se desliza de lado.
+   - (Decisión del dueño, 17-12-2026: reemplazó las tarjetas de sector con contadores y eliminó la franja "Enlace de esta vista").
 4. **Proyecto destacado** (solo en la vista "Todos"): video grande a la izquierda. A la derecha, la etiqueta en mono dorado "Proyecto destacado · Cliente", el nombre, la descripción, una ficha de 3 columnas (Sector, Alcance, Año) entre líneas finas y un botón oscuro "Visitar sitio".
 5. **Proyectos agrupados por sector** sobre `#F5F4F1`:
-   - Encabezado de cada grupo: borde superior de 2px en tinta, nombre del sector (32px, 600), contador en mono dorado y descripción del sector a la derecha.
+   - Encabezado de cada grupo: borde superior de 2px en tinta, nombre del sector (32px, 600) y descripción del sector a la derecha. Sin contador.
    - Con un filtro activo solo se ve ese grupo. Un sector sin proyectos no se muestra.
    - Tarjetas blancas (borde `#E3E1DC`, radio 8px): video de vista previa en 16:10, etiqueta de tipo (Cliente / Concepto / Acceso privado), título (21px, 600), descripción y un pie con las tecnologías en mono a la izquierda y el enlace "Ver proyecto", subrayado en dorado, a la derecha.
    - Cuadrícula: `grid-template-columns: repeat(auto-fill, minmax(340px, 1fr))` en escritorio (3 columnas) y 1 columna en móvil.
@@ -86,7 +91,7 @@ Bordes casi rectos: 4px en botones y 6–8px en tarjetas. **Nada de degradados, 
 
 ### Móvil (390px)
 - Encabezado compacto con un botón "Contacto" en lugar de "Solicitar propuesta".
-- La tarjeta "Todos los proyectos" ocupa el ancho completo y los 4 sectores van en una cuadrícula de 2×2.
+- La barra de filtros es una sola fila que se desliza de lado. Al cargar con `?categoria=`, la fila se desplaza para mostrar el botón activo (`marcarFiltroActivo`).
 - Todo lo demás en una columna.
 - Botones de acción a todo el ancho y de al menos 50px de alto.
 
@@ -107,7 +112,8 @@ La interfaz usa **voseo** ("Elegí", "Contanos", "Tenés"). Mantenerlo en cualqu
   - `main.js` llama a `reiniciarVistasPrevias()` antes de volver a dibujar.
   - **Visor:** al pulsar un video se abre el `<dialog id="visor-video">` con la versión web y controles, y se pausa la vista previa activa. Se cierra con "Cerrar", con Escape o con un clic en el fondo. Tab y Shift+Tab dan la vuelta dentro (`atraparFoco`). Al cerrar se quita el `src` y el foco vuelve al botón de la tarjeta.
   - **Probar el modo escritorio en Chrome sin interfaz:** siempre informa `hover: none`. Hay que sobrescribir `matchMedia` en la prueba con `Page.addScriptToEvaluateOnNewDocument`; `Emulation.setEmulatedMedia` no sirve para `hover`.
-- **Aviso de enlace:** muestra `construirEnlaceDeVista(slug)`, que es la URL actual sin el `#...`, y el botón usa `navigator.clipboard` (solo funciona en https o localhost).
+- **Al elegir un sector** estando más abajo que el comienzo de los proyectos, `subirAlContenidoSiHaceFalta()` (en `main.js`) sube hasta dejar `#contenido` justo debajo de la barra fija. Si la persona está arriba, no se mueve nada. `#contenido` tiene `scroll-margin-top: 72px` para que "Saltar al contenido" tampoco quede tapado.
+- **Compartir una vista:** no hay botón propio; se copia la URL del navegador, que ya incluye `?categoria=`.
 
 ## Convenciones
 - **Idioma:** la interfaz, las variables, las funciones y los comentarios van en español. Los nombres de archivo siguen el árbol de arriba.

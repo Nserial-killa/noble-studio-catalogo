@@ -2,11 +2,10 @@
    main.js — Punto de entrada del catálogo.
    Responsabilidades:
      1. Cargar los datos (categorías y proyectos) desde los archivos JSON.
-     2. Dibujar las tarjetas de sector (los filtros de la portada).
+     2. Dibujar los botones de filtro (la barra fija de sectores).
      3. Leer el sector de la URL y mostrar la vista correspondiente:
-        destacado (solo en "Todos"), grupos de proyectos y aviso de enlace.
-     4. Reaccionar a los clics en los sectores, al botón "atrás" del
-        navegador y al botón "Copiar enlace".
+        destacado (solo en "Todos") y grupos de proyectos.
+     4. Reaccionar a los clics en los filtros y al botón "atrás" del navegador.
    La lógica concreta vive en filters.js (datos + URL), render.js (HTML)
    y video.js (vistas previas + visor).
    ========================================================================= */
@@ -18,16 +17,14 @@ import {
   obtenerCategoriasConProyectos,
   leerCategoriaDeUrl,
   escribirCategoriaEnUrl,
-  construirEnlaceDeVista,
 } from './filters.js';
 
 // Funciones que dibujan contenido en la página.
 import {
-  renderizarSectores,
-  marcarSectorActivo,
+  renderizarFiltros,
+  marcarFiltroActivo,
   renderizarDestacado,
   renderizarGrupos,
-  mostrarEnlaceDeVista,
   anunciarResultado,
   mostrarError,
 } from './render.js';
@@ -42,13 +39,12 @@ const RUTA_PROYECTOS = 'data/projects.json';
 
 // Referencias a los elementos del HTML donde vamos a trabajar.
 // Las obtenemos una sola vez para no buscarlas cada vez que cambia el sector.
-const contenedorSectores = document.getElementById('sectores');
+const barraFiltros = document.getElementById('barra-filtros');
+const contenedorFiltros = document.getElementById('filtros');
+const elementoContenido = document.getElementById('contenido');
 const seccionDestacado = document.getElementById('destacado');
 const contenedorDestacado = document.getElementById('destacado-contenido');
 const contenedorGrupos = document.getElementById('grupos');
-const elementoEnlace = document.getElementById('enlace-vista');
-const botonCopiar = document.getElementById('copiar-enlace');
-const elementoEstadoCopia = document.getElementById('estado-copia');
 const elementoEstado = document.getElementById('estado');
 const elementoError = document.getElementById('mensaje-error');
 
@@ -75,29 +71,21 @@ async function cargarJson(ruta) {
 
 
 /**
- * Prepara el botón "Copiar enlace" del aviso de enlace.
- * Copia el texto que se muestra en ese momento y confirma con un mensaje.
+ * Si la persona ya bajó más allá del comienzo de los proyectos, sube hasta
+ * ese punto (justo debajo de la barra fija), para que vea el resultado del
+ * filtro desde el principio. Si todavía está arriba, no mueve nada.
  */
-function activarBotonCopiar() {
-  // Guardamos el temporizador para poder reiniciarlo si se copia dos veces seguidas.
-  let temporizador;
+function subirAlContenidoSiHaceFalta() {
+  // Posición en la página donde el contenido queda justo bajo la barra fija.
+  // getBoundingClientRect().top es relativo a la ventana; sumándole
+  // window.scrollY obtenemos la posición respecto del inicio de la página.
+  const destino = elementoContenido.getBoundingClientRect().top + window.scrollY - barraFiltros.offsetHeight;
 
-  botonCopiar.addEventListener('click', async () => {
-    try {
-      // navigator.clipboard escribe en el portapapeles. Solo funciona en
-      // páginas seguras (https o localhost); si falla, vamos al catch.
-      await navigator.clipboard.writeText(elementoEnlace.textContent);
-      elementoEstadoCopia.textContent = 'Enlace copiado.';
-    } catch {
-      elementoEstadoCopia.textContent = 'No se pudo copiar: seleccioná el enlace y copialo a mano.';
-    }
-
-    // Borramos el mensaje a los 4 segundos.
-    clearTimeout(temporizador);
-    temporizador = setTimeout(() => {
-      elementoEstadoCopia.textContent = '';
-    }, 4000);
-  });
+  if (window.scrollY > destino) {
+    // Con "reducir movimiento" el salto es instantáneo; si no, suave.
+    const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: destino, behavior: reducir ? 'auto' : 'smooth' });
+  }
 }
 
 
@@ -106,9 +94,8 @@ function activarBotonCopiar() {
  * Es "async" porque debe esperar a que los datos se descarguen.
  */
 async function iniciar() {
-  // El visor de video y el botón de copiar no dependen de los datos.
+  // El visor de video no depende de los datos.
   iniciarVisor();
-  activarBotonCopiar();
 
   // Variables que guardarán los datos descargados.
   let categorias;
@@ -157,8 +144,8 @@ async function iniciar() {
 
 
   /**
-   * Muestra la vista de un sector: destacado, grupos, tarjeta activa,
-   * aviso de enlace y anuncio para lectores de pantalla.
+   * Muestra la vista de un sector: destacado, grupos, filtro activo
+   * y anuncio para lectores de pantalla.
    * Se define aquí dentro porque usa los datos ya cargados.
    * @param {string} slug - Sector a mostrar ("todos" o un slug).
    */
@@ -182,32 +169,25 @@ async function iniciar() {
       : categoriasVisibles.filter((categoria) => categoria.slug === slug);
     renderizarGrupos(contenedorGrupos, categoriasAMostrar, proyectosPorCategoria);
 
-    // 3. Marcamos la tarjeta de sector correspondiente como activa.
-    marcarSectorActivo(contenedorSectores, slug);
+    // 3. Marcamos el botón de filtro correspondiente como activo.
+    marcarFiltroActivo(contenedorFiltros, slug);
 
-    // 4. Actualizamos el enlace que se puede copiar y mandar al cliente.
-    mostrarEnlaceDeVista(elementoEnlace, construirEnlaceDeVista(slug));
-
-    // 5. Anunciamos el resultado (útil para lectores de pantalla).
+    // 4. Anunciamos el resultado (útil para lectores de pantalla).
     const cantidad = esTodos ? total : proyectosPorCategoria.get(slug).length;
     anunciarResultado(elementoEstado, cantidad, esTodos ? null : nombresPorSlug.get(slug));
   }
 
 
-  // Dibujamos las tarjetas de sector. La función que pasamos se ejecuta
+  // Dibujamos los botones de filtro. La función que pasamos se ejecuta
   // cada vez que alguien elige un sector.
-  renderizarSectores(
-    contenedorSectores,
-    categoriasVisibles,
-    proyectosPorCategoria,
-    total,
-    (slugElegido) => {
-      // Guardamos la elección en la URL (?categoria=...) para poder compartirla.
-      escribirCategoriaEnUrl(slugElegido);
-      // Y mostramos ese sector.
-      mostrarCategoria(slugElegido);
-    }
-  );
+  renderizarFiltros(contenedorFiltros, categoriasVisibles, (slugElegido) => {
+    // Guardamos la elección en la URL (?categoria=...) para poder compartirla.
+    escribirCategoriaEnUrl(slugElegido);
+    // Mostramos ese sector.
+    mostrarCategoria(slugElegido);
+    // Y, si hace falta, subimos al comienzo de los proyectos.
+    subirAlContenidoSiHaceFalta();
+  });
 
   // Al cargar la página, mostramos el sector que diga la URL (o "Todos").
   mostrarCategoria(leerCategoriaDeUrl(slugsValidos));
