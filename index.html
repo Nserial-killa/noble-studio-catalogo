@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<!-- Documento HTML5. lang="es" le indica al navegador y a los lectores de pantalla que el contenido está en español. -->
+<html lang="es">
+<head>
+  <!-- Codificación de caracteres: UTF-8 permite tildes, ñ y símbolos sin problemas. -->
+  <meta charset="UTF-8">
+
+  <!-- Hace que el sitio se adapte al ancho del dispositivo (clave para la versión móvil). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- PRIVACIDAD: pide a los buscadores que no indexen esta página ni sigan sus enlaces.
+       Es una de las tres capas de privacidad (las otras son robots.txt y la cabecera en vercel.json). -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Título que aparece en la pestaña del navegador. -->
+  <title>Catálogo de proyectos · Noble Studio</title>
+
+  <!-- Descripción breve (la usan algunas apps de mensajería al compartir el enlace). -->
+  <meta name="description" content="Proyectos realizados por Noble Studio, agrupados por sector.">
+
+  <!-- Ícono de la pestaña: el monograma "NS" dibujado como SVG dentro de la propia URL (data:),
+       así no hace falta un archivo aparte. Cuadro tinta con borde y letras doradas. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='4' fill='%2314171C' stroke='%23B8913A' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Arial,sans-serif' font-size='13' font-weight='700' fill='%23B8913A' text-anchor='middle'%3ENS%3C/text%3E%3C/svg%3E">
+
+  <!-- FUENTES (Google Fonts).
+       preconnect abre la conexión con los servidores de fuentes antes de pedirlas, para que carguen antes.
+       Pedimos IBM Plex Sans (400, 500, 600, 700) para todo el texto e IBM Plex Mono (400, 500)
+       para contadores, números y datos pequeños. display=swap muestra una fuente del sistema
+       mientras tanto, para que el texto nunca quede invisible. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+
+  <!-- Tailwind por CDN (versión fija para que el diseño no cambie solo).
+       Genera en el navegador las clases utilitarias (p-4, grid, etc.) que usamos en el HTML y en el JS. -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Configuración de Tailwind: registramos los colores y las fuentes del diseño aprobado,
+       para usarlos como clases (por ejemplo: bg-tinta, text-dorado-texto, font-mono).
+       Los mismos valores están como variables en css/styles.css: si cambias uno, cambia el otro. -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // Tinta: fondos oscuros y texto principal.
+            'tinta': '#14171C',
+            // Superficie oscura: tarjetas sobre fondo oscuro, y su borde.
+            'superficie': '#1E2229',
+            'borde-oscuro': '#2E333B',
+            // Dorado de acento: botones, tarjeta activa, texto SOBRE FONDO OSCURO.
+            // Sobre blanco da 2.9:1, así que ahí NO se usa para texto.
+            'dorado': '#B8913A',
+            // Dorado para texto sobre blanco o gris cálido (5.0:1 y 4.55:1).
+            'dorado-texto': '#8C6A1F',
+            // Gris cálido: fondo de la sección de proyectos, y los bordes claros.
+            'calido': '#F5F4F1',
+            'borde-claro': '#E3E1DC',
+            // Texto secundario y texto tenue sobre fondos claros.
+            'secundario': '#3A3F47',
+            'tenue': '#5B616B',
+            // Texto tenue sobre fondos oscuros (dos intensidades).
+            'tenue-oscuro': '#A9AEB6',
+            'suave-oscuro': '#C9CDD3',
+          },
+          fontFamily: {
+            // Reemplazamos la fuente "sans" por defecto: así todo el sitio usa IBM Plex Sans.
+            'sans': ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            // Fuente monoespaciada para contadores, números y datos pequeños.
+            'mono': ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Nuestros estilos propios: componentes (botones, tarjetas, sectores) y lo que Tailwind no cubre. -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<!-- Cuerpo: fondo blanco, texto tinta y suavizado de fuentes. -->
+<body class="bg-white text-tinta antialiased">
+
+  <!-- Enlace "Saltar al contenido": invisible hasta que se enfoca con Tab.
+       Permite a quien navega con teclado saltarse el encabezado y los filtros. -->
+  <a href="#contenido" class="enlace-saltar">Saltar al contenido</a>
+
+  <!-- ===================================================================
+       ZONA OSCURA: encabezado + portada comparten el mismo fondo tinta,
+       para que la portada se vea como continuación del encabezado.
+       =================================================================== -->
+  <div class="bg-tinta text-white">
+
+    <!-- 1. ENCABEZADO -->
+    <header class="contenedor flex items-center justify-between gap-4 py-5">
+      <!-- Marca: monograma "NS" en un cuadro con borde dorado + nombre del estudio. -->
+      <p class="flex items-center gap-3">
+        <!-- aria-hidden: el monograma es decorativo; el nombre ya se lee al lado. -->
+        <span class="monograma" aria-hidden="true">NS</span>
+        <span class="text-lg font-semibold tracking-tight">Noble Studio</span>
+      </p>
+      <!-- Botón que baja hasta la sección de contacto.
+           En escritorio dice "Solicitar propuesta"; en móvil (menos de 640 px) se acorta a "Contacto".
+           hidden / sm:inline / sm:hidden alternan qué texto se ve según el ancho. -->
+      <a href="#contacto" class="boton boton--dorado">
+        <span class="hidden sm:inline">Solicitar propuesta</span>
+        <span class="sm:hidden">Contacto</span>
+      </a>
+    </header>
+
+    <!-- 2. PORTADA -->
+    <section aria-labelledby="titulo-portada" class="contenedor pb-16 pt-12 md:pb-24 md:pt-20">
+      <!-- Línea pequeña en mono dorado (dorado sobre tinta: 6.1:1). -->
+      <p class="font-mono text-xs uppercase tracking-[0.12em] text-dorado md:text-sm">
+        Catálogo de proyectos · Edición 2026
+      </p>
+
+      <!-- Título principal (el único h1 de la página).
+           38 px en móvil y 76 px desde md (768 px), peso 600, interletrado -0.03em. -->
+      <h1 id="titulo-portada"
+          class="mt-5 max-w-4xl text-[38px] font-semibold leading-[1.05] tracking-[-0.03em] md:text-[76px]">
+        Trabajo hecho a la medida de cada negocio.
+      </h1>
+
+      <!-- Párrafo de introducción en gris tenue sobre oscuro. -->
+      <p class="mt-6 max-w-xl text-lg text-suave-oscuro">
+        Elegí un sector para ver los proyectos que más se parecen a lo que necesitás.
+      </p>
+
+      <!-- TARJETAS DE SECTOR (funcionan como filtro). js/render.js crea un <button> por cada una.
+           role="group" + aria-label agrupan los botones para los lectores de pantalla.
+           Cuadrícula: 2 columnas en móvil (la tarjeta "Todos" ocupa las dos) y 5 en escritorio (lg). -->
+      <div id="sectores" role="group" aria-label="Filtrar proyectos por sector"
+           class="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-5"></div>
+    </section>
+  </div>
+
+  <!-- ===================================================================
+       CONTENIDO PRINCIPAL. Su id es el destino de "Saltar al contenido";
+       tabindex="-1" permite que reciba el foco al saltar hacia él.
+       =================================================================== -->
+  <main id="contenido" tabindex="-1" class="focus:outline-none">
+
+    <!-- 3. AVISO DE ENLACE: muestra el enlace de la vista actual para copiarlo y mandarlo al cliente. -->
+    <div class="border-b border-borde-claro bg-calido">
+      <div class="contenedor flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
+        <!-- Etiqueta del enlace. -->
+        <p class="shrink-0 text-sm text-secundario">Enlace de esta vista:</p>
+        <!-- El enlace en sí, en mono. js/main.js lo actualiza cada vez que cambia el sector.
+             break-all permite partirlo en cualquier carácter si no cabe en móvil. -->
+        <code id="enlace-vista" class="min-w-0 flex-1 break-all font-mono text-sm text-tinta"></code>
+        <!-- Botón para copiar el enlace al portapapeles. -->
+        <button type="button" id="copiar-enlace" class="boton boton--borde boton--accion shrink-0">
+          Copiar enlace
+        </button>
+        <!-- Confirmación de la copia. aria-live la anuncia a los lectores de pantalla. -->
+        <p id="estado-copia" aria-live="polite" class="text-sm text-tenue sm:w-32"></p>
+      </div>
+    </div>
+
+    <!-- ESTADO: anuncia cuántos proyectos se muestran al cambiar de sector.
+         sr-only lo oculta a la vista pero lo deja disponible para lectores de pantalla. -->
+    <p id="estado" aria-live="polite" class="sr-only"></p>
+
+    <!-- MENSAJE DE ERROR: oculto por defecto; se muestra si no se pueden cargar los datos.
+         role="alert" hace que se anuncie de inmediato. -->
+    <p id="mensaje-error" role="alert" hidden
+       class="contenedor mt-8 rounded-md border border-borde-claro bg-calido p-4 text-secundario"></p>
+
+    <!-- Mensaje para quien tenga JavaScript desactivado: el catálogo depende de JS. -->
+    <noscript>
+      <p class="contenedor mt-8 text-secundario">Activá JavaScript para ver el catálogo de proyectos.</p>
+    </noscript>
+
+    <!-- 4. PROYECTO DESTACADO: solo en la vista "Todos". Empieza oculto (hidden);
+         js/render.js lo llena y lo muestra cuando corresponde. -->
+    <section id="destacado" aria-labelledby="titulo-destacado" hidden class="py-16 md:py-24">
+      <div id="destacado-contenido"
+           class="contenedor grid items-center gap-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14"></div>
+    </section>
+
+    <!-- 5. PROYECTOS AGRUPADOS POR SECTOR, sobre gris cálido.
+         js/render.js inserta aquí un grupo (<section>) por sector. -->
+    <section id="proyectos" aria-label="Proyectos por sector" class="bg-calido py-16 md:py-24">
+      <div id="grupos" class="contenedor flex flex-col gap-16 md:gap-20"></div>
+    </section>
+
+    <!-- 6. CÓMO TRABAJAMOS: tres pasos con el número en un círculo. -->
+    <section aria-labelledby="titulo-como" class="py-16 md:py-24">
+      <div class="contenedor">
+        <h2 id="titulo-como" class="text-[32px] font-semibold tracking-[-0.02em]">Cómo trabajamos</h2>
+        <!-- <ol>: lista ordenada, porque los pasos tienen un orden. 1 columna en móvil, 3 desde md. -->
+        <ol class="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+          <li>
+            <!-- Número en círculo tinta con texto dorado. aria-hidden: el <ol> ya comunica el orden. -->
+            <span class="paso__numero" aria-hidden="true">1</span>
+            <h3 class="mt-5 text-lg font-semibold">Diagnóstico</h3>
+            <p class="mt-2 text-secundario">Conversamos sobre tu negocio y definimos alcance, plazos y costo.</p>
+          </li>
+          <li>
+            <span class="paso__numero" aria-hidden="true">2</span>
+            <h3 class="mt-5 text-lg font-semibold">Diseño y desarrollo</h3>
+            <p class="mt-2 text-secundario">Te mostramos avances para revisar y ajustar antes de publicar.</p>
+          </li>
+          <li>
+            <span class="paso__numero" aria-hidden="true">3</span>
+            <h3 class="mt-5 text-lg font-semibold">Entrega y soporte</h3>
+            <p class="mt-2 text-secundario">Publicamos el sitio, te enseñamos a usarlo y seguimos disponibles.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       7. CONTACTO: fondo tinta con un bloque dorado grande.
+       Es el destino (#contacto) de los botones "Solicitar propuesta" / "Contacto".
+       Datos de contacto en 4 lugares, marcados (1) a (4) abajo. Si cambian, actualizalos todos.
+       En los enlaces de WhatsApp el número va solo con dígitos y código de país (506 = Costa Rica).
+       =================================================================== -->
+  <footer id="contacto" class="bg-tinta py-16 md:py-24">
+    <div class="contenedor">
+      <!-- Bloque dorado. Todo el texto va en tinta: es el único color que pasa el contraste sobre dorado. -->
+      <div class="rounded-lg bg-dorado p-7 text-tinta md:p-14">
+        <h2 class="max-w-2xl text-[32px] font-semibold leading-tight tracking-[-0.02em] md:text-5xl">
+          ¿Tenés un proyecto en mente?
+        </h2>
+        <p class="mt-4 max-w-xl text-lg">
+          Contanos qué necesitás y te preparamos una propuesta a la medida.
+        </p>
+        <!-- Botones: en columna y a todo el ancho en móvil; en fila desde sm (640 px). -->
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <!-- WhatsApp: wa.me abre el chat con ese número. (1) -->
+          <a href="https://wa.me/50689755791" target="_blank" rel="noopener noreferrer"
+             class="boton boton--oscuro boton--accion">
+            Escribir por WhatsApp
+          </a>
+          <!-- Correo: mailto abre el programa de correo. (2) -->
+          <a href="mailto:noblestudiocr@gmail.com" class="boton boton--borde boton--accion">
+            Enviar un correo
+          </a>
+        </div>
+      </div>
+
+      <!-- Datos de contacto en pequeño, en gris tenue sobre tinta (8.1:1). -->
+      <div class="mt-8 flex flex-col gap-2 text-sm text-tenue-oscuro sm:flex-row sm:flex-wrap sm:gap-x-8">
+        <p>Noble Studio · San José, Costa Rica</p>
+        <!-- (3) Correo visible. -->
+        <p><a href="mailto:noblestudiocr@gmail.com" class="enlace-claro">noblestudiocr@gmail.com</a></p>
+        <!-- (4) WhatsApp visible, con el formato habitual en Costa Rica (+506 XXXX-XXXX).
+             El aria-label aclara a los lectores de pantalla qué es el número y que abre otra pestaña. -->
+        <p><a href="https://wa.me/50689755791" target="_blank" rel="noopener noreferrer" class="enlace-claro"
+              aria-label="WhatsApp +506 8975-5791 (se abre en una pestaña nueva)">+506 8975-5791</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       VISOR DE VIDEO: ventana emergente para ver el video completo, en grande y con controles.
+       <dialog> es una ventana nativa del navegador: con showModal() bloquea el resto de la
+       página, atrapa el foco dentro y se cierra con la tecla Escape. Lo maneja js/video.js.
+       =================================================================== -->
+  <dialog id="visor-video" aria-labelledby="visor-titulo" class="visor">
+    <div class="flex items-center justify-between gap-4 border-b border-borde-oscuro py-2 pl-5 pr-2">
+      <!-- Nombre del proyecto (lo escribe js/video.js al abrir). -->
+      <h2 id="visor-titulo" class="font-semibold"></h2>
+      <!-- Botón "Cerrar". El texto visible es también su nombre para lectores de pantalla.
+           Es el primer elemento enfocable: al abrir el visor, el foco empieza aquí. -->
+      <button type="button" id="visor-cerrar" class="visor__cerrar">
+        <!-- Ícono "X" dibujado con dos líneas. aria-hidden: es solo visual. -->
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+        Cerrar
+      </button>
+    </div>
+    <!-- El video completo: con controles (play, pantalla completa). Sin aspect-ratio fijo:
+         cada video conserva su propia proporción (los recortados son más anchos que 16:9).
+         playsinline evita que en iPhone se abra solo en pantalla completa. -->
+    <video id="visor-reproductor" controls playsinline class="block max-h-[80vh] w-full bg-black"></video>
+    <!-- Enlace al sitio del proyecto. Se oculta en los proyectos privados (sin url). -->
+    <div id="visor-pie" class="border-t border-borde-oscuro px-5 py-4">
+      <a id="visor-enlace" target="_blank" rel="noopener noreferrer" class="enlace-claro text-sm">
+        Visitar sitio
+      </a>
+    </div>
+  </dialog>
+
+  <!-- Punto de entrada de JavaScript. type="module" permite usar import/export entre archivos
+       y hace que el script se ejecute cuando el HTML ya está listo (equivale a "defer"). -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

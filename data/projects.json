@@ -1,0 +1,118 @@
+[
+  {
+    "id": "las-chemas-del-mapa",
+    "nombre": "Las Chemas del Mapa",
+    "categoria": "ecommerce",
+    "descripcion": "Tienda de ropa en línea especializada en fútbol, fútbol retro, NFL, NBA, MLB y Fórmula 1.",
+    "url": "https://www.laschemasdelmap.com/",
+    "video": "assets/videos/web/laschemasdelmapa.mp4",
+    "previa": "assets/videos/previa/laschemasdelmapa.mp4",
+    "poster": "assets/videos/posters/laschemasdelmapa.webp",
+    "tipo": "cliente",
+    "destacado": true,
+    "alcance": "Diseño, desarrollo y publicación",
+    "anio": 2026,
+    "tecnologias": [
+      "React",
+      "Node.js",
+      "TypeScript"
+    ]
+  },
+  {
+    "id": "pollo-frito-geme",
+    "nombre": "Pollo Frito GEME",
+    "categoria": "gastronomia",
+    "descripcion": "Sitio de pedidos para una soda, con carrito interactivo, variantes de producto y envío automático del pedido por WhatsApp.",
+    "url": "https://soda-pollo-frito-geme.vercel.app/",
+    "video": "assets/videos/web/pollofritogeme.mp4",
+    "previa": "assets/videos/previa/pollofritogeme.mp4",
+    "poster": "assets/videos/posters/pollofritogeme.webp",
+    "tipo": "cliente",
+    "destacado": false,
+    "alcance": "Diseño, desarrollo y publicación",
+    "anio": 2026,
+    "tecnologias": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ]
+  },
+  {
+    "id": "cotiza",
+    "nombre": "Cotiza · Gestión de cotizaciones",
+    "categoria": "aplicaciones-web",
+    "descripcion": "Aplicación para crear, organizar y dar seguimiento a cotizaciones.",
+    "url": null,
+    "video": "assets/videos/web/cotiza.mp4",
+    "previa": "assets/videos/previa/cotiza.mp4",
+    "poster": "assets/videos/posters/cotiza.webp",
+    "tipo": "privado",
+    "destacado": false,
+    "alcance": "Diseño, desarrollo y publicación",
+    "anio": 2026,
+    "tecnologias": [
+      "Python",
+      "Go",
+      "PostgreSQL",
+      "Docker",
+      "TypeScript"
+    ]
+  },
+  {
+    "id": "portafolio-disenadora-web",
+    "nombre": "Portafolio Diseñadora Web",
+    "categoria": "portafolios",
+    "descripcion": "Portafolio web para diseñadora digital.",
+    "url": "https://portafolio-melissa-lopez.vercel.app/",
+    "video": "assets/videos/web/melissaportafolio.mp4",
+    "previa": "assets/videos/previa/melissaportafolio.mp4",
+    "poster": "assets/videos/posters/melissaportafolio.webp",
+    "tipo": "cliente",
+    "destacado": false,
+    "alcance": "Diseño, desarrollo y publicación",
+    "anio": 2026,
+    "tecnologias": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ]
+  },
+  {
+    "id": "portafolio-ingeniero-informatico-01",
+    "nombre": "Portafolio Ingeniero Informático 01",
+    "categoria": "portafolios",
+    "descripcion": "Portafolio web para ingeniero informático.",
+    "url": "https://santiago-brenes-portafolio.vercel.app/",
+    "video": "assets/videos/web/santiagoportafolio.mp4",
+    "previa": "assets/videos/previa/santiagoportafolio.mp4",
+    "poster": "assets/videos/posters/santiagoportafolio.webp",
+    "tipo": "cliente",
+    "destacado": false,
+    "alcance": "Diseño, desarrollo y publicación",
+    "anio": 2026,
+    "tecnologias": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ]
+  },
+  {
+    "id": "portafolio-ingeniero-informatico-02",
+    "nombre": "Portafolio Ingeniero Informático 02",
+    "categoria": "portafolios",
+    "descripcion": "Portafolio web para ingeniero informático.",
+    "url": "https://jimmycabalzportfolio.netlify.app/",
+    "video": "assets/videos/web/jimmyportafolio.mp4",
+    "previa": "assets/videos/previa/jimmyportafolio.mp4",
+    "poster": "assets/videos/posters/jimmyportafolio.webp",
+    "tipo": "cliente",
+    "destacado": false,
+    "alcance": "Diseño, desarrollo y publicación",
+    "anio": 2026,
+    "tecnologias": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ]
+  }
+]

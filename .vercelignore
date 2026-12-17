@@ -1,0 +1,15 @@
+# .vercelignore — Archivos que NO se suben a Vercel al desplegar.
+# Usa la misma sintaxis que .gitignore. Los archivos siguen existiendo en tu
+# computadora; solo se excluyen del sitio publicado.
+
+# Grabaciones originales (≈95 MB). El "/" inicial y el "*.mp4" sin "**" hacen que
+# solo cuenten los .mp4 que están DIRECTAMENTE en assets/videos/, no los de las
+# subcarpetas previa/ y completo/, que sí usa el sitio.
+/assets/videos/*.mp4
+
+# Archivos de trabajo que el visitante no necesita.
+/scripts/
+/docs/
+/.claude/
+/CLAUDE.md
+/README.md

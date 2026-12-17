@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "slug": "gastronomia",
+    "nombre": "Gastronomía",
+    "descripcion": "Restaurantes, sodas y cafeterías."
+  },
+  {
+    "id": 2,
+    "slug": "ecommerce",
+    "nombre": "E-commerce",
+    "descripcion": "Tiendas virtuales y catálogos con carrito."
+  },
+  {
+    "id": 3,
+    "slug": "aplicaciones-web",
+    "nombre": "Aplicaciones web",
+    "descripcion": "Sistemas a la medida para empresas."
+  },
+  {
+    "id": 4,
+    "slug": "portafolios",
+    "nombre": "Portafolios",
+    "descripcion": "Sitios personales para profesionales."
+  }
+]

@@ -1,0 +1,6 @@
+# robots.txt — Pide a TODOS los buscadores (User-agent: *) que no rastreen
+# ninguna página del sitio (Disallow: /). Es una de las tres capas de privacidad,
+# junto con <meta name="robots"> en index.html y la cabecera X-Robots-Tag en vercel.json.
+# Ojo: es una petición, no una protección. Quien tenga el enlace puede ver el sitio.
+User-agent: *
+Disallow: /

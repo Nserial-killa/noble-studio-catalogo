@@ -1,0 +1,27 @@
+# Archivos del sistema operativo que no aportan nada al proyecto.
+.DS_Store
+Thumbs.db
+
+# Configuración local de Vercel (se crea al ejecutar "vercel" en la terminal).
+.vercel
+
+# Dependencias de Node, por si algún día se usa una herramienta con npm.
+node_modules/
+
+# Registros (logs) de herramientas.
+*.log
+
+# Capturas originales sin optimizar: solo se suben los pósters .webp
+# que deja la skill optimize-media en assets/videos/posters/.
+capturas-originales/
+
+# Grabaciones de video originales (≈90 MB): ya existen sus versiones web en
+# assets/videos/web/, previa/ y posters/, que son las que usa el sitio y SÍ se suben.
+# El "/" inicial y el "*.mp4" sin "**" hacen que solo cuenten los .mp4 que están
+# DIRECTAMENTE en assets/videos/, no los de sus subcarpetas.
+# Ojo: como no quedan en el repositorio, guarda una copia aparte; sin ellos no se
+# pueden volver a generar las versiones web con scripts/optimizar-media.sh.
+/assets/videos/*.mp4
+
+# Configuración personal de Claude Code (la compartida es .claude/settings.json).
+.claude/settings.local.json

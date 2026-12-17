@@ -1,0 +1,544 @@
+/* =========================================================================
+   styles.css — Estilos propios del Catálogo de proyectos de Noble Studio
+   (diseño aprobado "estilo B").
+   Tailwind (por CDN) se encarga de la maquetación general (márgenes,
+   cuadrículas, tamaños de letra). Aquí van:
+     - los colores del diseño como variables,
+     - los componentes que se repiten (botones, tarjetas, sectores),
+     - lo que Tailwind no cubre cómodo (foco, estados, video, ventana emergente).
+   Regla del diseño: bordes casi rectos (4 px en botones, 6–8 px en tarjetas),
+   sin degradados ni sombras exageradas.
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   1. Variables del diseño
+   Definirlas en :root las hace disponibles en todo el documento.
+   Son los mismos valores que tailwind.config en index.html: si cambias
+   uno, cambia también el otro.
+   ------------------------------------------------------------------------- */
+:root {
+  /* Tinta: fondos oscuros y texto principal. */
+  --tinta: #14171C;
+  /* Superficie oscura (tarjetas sobre fondo oscuro) y su borde. */
+  --superficie: #1E2229;
+  --borde-oscuro: #2E333B;
+  /* Dorado de acento (fondos, detalles, texto solo sobre oscuro). */
+  --dorado: #B8913A;
+  /* Dorado un poco más claro para el estado "hover" de los botones dorados.
+     Al ser más claro, el texto tinta encima tiene incluso más contraste. */
+  --dorado-hover: #C7A24F;
+  /* Dorado para texto sobre fondos claros (5.0:1 sobre blanco). */
+  --dorado-texto: #8C6A1F;
+  /* Gris cálido y bordes claros. */
+  --calido: #F5F4F1;
+  --borde-claro: #E3E1DC;
+  /* Textos sobre fondos claros. */
+  --secundario: #3A3F47;
+  --tenue: #5B616B;
+  /* Textos tenues sobre fondos oscuros. */
+  --tenue-oscuro: #A9AEB6;
+  --suave-oscuro: #C9CDD3;
+}
+
+
+/* -------------------------------------------------------------------------
+   2. Base
+   ------------------------------------------------------------------------- */
+
+/* Desplazamiento suave al seguir enlaces internos (#contacto), pero solo
+   si la persona no pidió reducir el movimiento en su sistema operativo. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Contenedor centrado con ancho máximo y márgenes laterales.
+   20 px de margen hasta 1023 px y 40 px desde 1024 px. En tableta (768 px)
+   dejamos 20 px a propósito: así el ancho útil (728 px) alcanza para dos
+   columnas de tarjetas de 340 px (2 × 340 + 24 de separación = 704 px). */
+.contenedor {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+@media (min-width: 1024px) {
+  .contenedor {
+    padding-inline: 40px;
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   3. Accesibilidad: foco visible y enlace "Saltar al contenido"
+   ------------------------------------------------------------------------- */
+
+/* :focus-visible solo aparece al navegar con teclado (no al hacer clic).
+   El dorado de texto tiene contraste suficiente para un contorno
+   tanto sobre blanco (5.0:1) como sobre tinta (≈3.8:1, el mínimo es 3:1). */
+:focus-visible {
+  outline: 2px solid var(--dorado-texto);
+  outline-offset: 3px;
+}
+
+/* Dentro del bloque dorado de contacto el contorno dorado no se vería:
+   ahí usamos tinta. */
+.bg-dorado :focus-visible {
+  outline-color: var(--tinta);
+}
+
+/* Enlace "Saltar al contenido": fuera de la pantalla hasta que recibe foco. */
+.enlace-saltar {
+  position: absolute;
+  left: 1rem;
+  top: -100px; /* Escondido arriba, fuera de la vista. */
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background: var(--dorado);
+  color: var(--tinta);
+  font-weight: 600;
+}
+/* Al enfocarlo con Tab, baja y se hace visible. */
+.enlace-saltar:focus {
+  top: 1rem;
+}
+
+
+/* -------------------------------------------------------------------------
+   4. Monograma "NS" del encabezado
+   ------------------------------------------------------------------------- */
+.monograma {
+  /* Cuadro de 40×40 con las letras centradas. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--dorado);
+  border-radius: 4px;
+  color: var(--dorado);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+
+/* -------------------------------------------------------------------------
+   5. Botones
+   .boton es la base; los modificadores (--dorado, --oscuro, --borde)
+   cambian los colores; .boton--accion los hace de ancho completo en móvil.
+   ------------------------------------------------------------------------- */
+.boton {
+  /* inline-flex centra el texto vertical y horizontalmente. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;       /* Tamaño mínimo cómodo para tocar con el dedo. */
+  padding: 0.625rem 1.25rem;
+  border: 1.5px solid transparent; /* Borde invisible: así todos miden lo mismo. */
+  border-radius: 4px;     /* Bordes casi rectos, como pide el diseño. */
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  /* Transición corta de colores al pasar el mouse. */
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+
+/* Dorado con texto tinta (6.1:1).
+   Usamos ".boton.boton--dorado" (dos clases) para ganarle a los estilos base de
+   Tailwind, que se insertan DESPUÉS de este archivo y ponen fondo transparente
+   a [type='button'], con la misma fuerza (especificidad) que una sola clase. */
+.boton.boton--dorado {
+  background: var(--dorado);
+  color: var(--tinta);
+}
+.boton.boton--dorado:hover {
+  background: var(--dorado-hover);
+}
+
+/* Oscuro con texto blanco (18:1). Dos clases por la misma razón que el dorado. */
+.boton.boton--oscuro {
+  background: var(--tinta);
+  color: #fff;
+}
+.boton.boton--oscuro:hover {
+  background: #2A2F37; /* Un tono más claro que la tinta. */
+}
+
+/* Solo borde: sirve sobre gris cálido y sobre el bloque dorado.
+   Al pasar el mouse se rellena de tinta. */
+.boton--borde {
+  border-color: var(--tinta);
+  color: var(--tinta);
+  background: transparent;
+}
+.boton--borde:hover {
+  background: var(--tinta);
+  color: #fff;
+}
+
+/* Botones de acción en móvil (menos de 640 px): ancho completo y al menos 50 px de alto. */
+@media (max-width: 639px) {
+  .boton--accion {
+    width: 100%;
+    min-height: 50px;
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   6. Enlaces
+   ------------------------------------------------------------------------- */
+
+/* "Ver proyecto" / "Ver video": texto tinta subrayado en dorado.
+   El dorado de acento no se usa para el TEXTO (no pasaría el contraste
+   sobre blanco), solo para la línea, que es decorativa. */
+.enlace-proyecto {
+  color: var(--tinta);
+  font-weight: 500;
+  font-size: 15px;
+  white-space: nowrap; /* No partir "Ver proyecto" en dos líneas. */
+  text-decoration: underline;
+  text-decoration-color: var(--dorado);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  /* Los <button> ("Ver video") no traen estos estilos por defecto. */
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.enlace-proyecto:hover {
+  text-decoration-color: var(--tinta);
+}
+
+/* Enlaces claros sobre fondo oscuro (contacto, visor de video). */
+.enlace-claro {
+  color: var(--suave-oscuro);
+  text-decoration: underline;
+  text-decoration-color: var(--dorado);
+  text-underline-offset: 4px;
+}
+.enlace-claro:hover {
+  color: #fff;
+}
+
+
+/* -------------------------------------------------------------------------
+   7. Tarjetas de sector (filtros de la portada)
+   Son <button> con aria-pressed: el estado activo se pinta leyendo ese
+   atributo, así el estilo y la accesibilidad nunca se desincronizan.
+   Se escribe "button.sector" (etiqueta + clase) para ganarle a los estilos
+   base de Tailwind, que dejan transparente el fondo de los botones.
+   ------------------------------------------------------------------------- */
+button.sector {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-height: 132px;
+  padding: 1.125rem;
+  border: 1px solid var(--borde-oscuro);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+/* Inactiva + mouse encima: el borde se vuelve dorado como pista. */
+.sector:hover {
+  border-color: var(--dorado);
+}
+
+/* Contador "03 proyectos" en mono dorado (5.4:1 sobre la superficie). */
+.sector__contador {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--dorado);
+}
+/* Nombre del sector. */
+.sector__nombre {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* Descripción corta en gris tenue (7.2:1 sobre la superficie).
+   margin-top: auto la empuja al fondo de la tarjeta. */
+.sector__descripcion {
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--tenue-oscuro);
+}
+
+/* ACTIVA: fondo dorado y TODO el texto en tinta (los grises no pasan sobre dorado). */
+.sector[aria-pressed="true"] {
+  background: var(--dorado);
+  border-color: var(--dorado);
+  color: var(--tinta);
+}
+.sector[aria-pressed="true"] .sector__contador,
+.sector[aria-pressed="true"] .sector__descripcion {
+  color: var(--tinta);
+}
+
+/* En móvil la tarjeta "Todos los proyectos" ocupa las dos columnas
+   y es más baja, porque está sola en su fila. */
+.sector--todos {
+  grid-column: span 2;
+  min-height: 0;
+}
+/* Desde 1024 px (lg) las cinco tarjetas van en una fila. */
+@media (min-width: 1024px) {
+  .sector--todos {
+    grid-column: span 1;
+    min-height: 132px;
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   8. Medio (video de vista previa con botón para verlo completo)
+   ------------------------------------------------------------------------- */
+/* "button.medio" (etiqueta + clase) para ganarle a los estilos base de Tailwind. */
+button.medio {
+  /* Es un <button>: quitamos su estilo por defecto. */
+  position: relative;  /* Referencia para colocar la etiqueta "Ver video". */
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--tinta); /* Color que se ve mientras carga el póster. */
+  cursor: pointer;
+  overflow: hidden;
+}
+/* El video llena el cuadro en proporción 16:10.
+   object-fit: cover recorta lo que sobra en vez de deformar el video. Todos nuestros videos
+   son más anchos que 16:10 (16:9, o 1280×662 sin la barra del navegador), así que se
+   recortan un poco los costados, por igual a cada lado. */
+.medio video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top; /* Centrado a lo ancho y pegado arriba: si algún video futuro fuera más
+                           alto que 16:10, se perdería la parte de abajo y no la de arriba,
+                           donde suele estar lo más importante del sitio. */
+}
+/* Etiqueta "Ver video" en la esquina inferior izquierda. Fondo tinta sólido (sin degradados). */
+.medio__etiqueta {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms, color 150ms;
+}
+/* Botón de play grande y centrado (círculo tinta con triángulo dorado).
+   Oculto normalmente: solo aparece con "reducir movimiento", cuando la vista
+   previa no se reproduce sola y se ve únicamente el póster. */
+.medio__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%); /* Centra el círculo sobre su propio centro. */
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding-left: 4px; /* El triángulo "pesa" a la izquierda: lo corremos para que se vea centrado. */
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--dorado); /* Dorado sobre tinta: 6.1:1. */
+}
+@media (prefers-reduced-motion: reduce) {
+  .medio__play {
+    display: flex;
+  }
+}
+
+/* Al pasar el mouse por el video, la etiqueta se vuelve dorada. */
+.medio:hover .medio__etiqueta {
+  background: var(--dorado);
+  color: var(--tinta);
+}
+
+
+/* -------------------------------------------------------------------------
+   9. Proyecto destacado
+   ------------------------------------------------------------------------- */
+/* Dos clases (.medio.destacado__medio) para ganarle a "button.medio { border: 0 }". */
+.medio.destacado__medio {
+  border: 1px solid var(--borde-claro);
+  border-radius: 8px;
+}
+/* Ficha de 3 columnas (Sector, Alcance, Año) entre líneas finas. */
+.ficha {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--borde-claro);
+  border-bottom: 1px solid var(--borde-claro);
+}
+/* Nombre del dato ("Sector") en mono pequeño y tenue. */
+.ficha dt {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+/* Valor del dato. */
+.ficha dd {
+  margin-top: 0.375rem;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+
+/* -------------------------------------------------------------------------
+   10. Grupos por sector y tarjetas de proyecto
+   ------------------------------------------------------------------------- */
+
+/* Encabezado del grupo: borde superior de 2 px en tinta. */
+.grupo__encabezado {
+  border-top: 2px solid var(--tinta);
+  padding-top: 1.25rem;
+}
+
+/* Cuadrícula de tarjetas: tantas columnas de al menos 340 px como quepan
+   (3 en escritorio). min(340px, 100%) evita que en pantallas de menos de
+   340 px la tarjeta se salga: ahí ocupa el 100 %. */
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 24px;
+}
+
+/* Tarjeta blanca con borde claro y radio de 8 px. */
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  height: 100%;          /* Todas las tarjetas de una fila miden lo mismo. */
+  overflow: hidden;      /* El video respeta las esquinas redondeadas. */
+  border: 1px solid var(--borde-claro);
+  border-radius: 8px;
+  background: #fff;
+}
+/* Cuerpo de la tarjeta (debajo del video). flex: 1 lo estira para que el pie quede abajo. */
+.tarjeta__cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.5rem;
+}
+/* Pie: tecnologías a la izquierda, enlace a la derecha.
+   margin-top: auto lo empuja al fondo de la tarjeta. */
+.tarjeta__pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borde-claro);
+}
+
+/* Etiqueta pequeña de tipo (Cliente / Concepto / Acceso privado). */
+.etiqueta-tipo {
+  align-self: flex-start;
+  padding: 3px 8px;
+  border: 1px solid var(--borde-claro);
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+/* Lista de tecnologías en mono, separadas por un punto medio. */
+.tecnologias {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--tenue);
+}
+/* Antes de cada tecnología, salvo la primera, dibujamos " · ".
+   Así el separador es solo visual y no se lee como texto. */
+.tecnologias li + li::before {
+  content: "·";
+  margin-inline: 0.4em;
+}
+
+
+/* -------------------------------------------------------------------------
+   11. Cómo trabajamos: número en círculo tinta con texto dorado (6.1:1)
+   ------------------------------------------------------------------------- */
+.paso__numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--dorado);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-weight: 500;
+}
+
+
+/* -------------------------------------------------------------------------
+   12. Visor de video (ventana emergente <dialog>)
+   ------------------------------------------------------------------------- */
+.visor {
+  width: calc(100% - 2rem);  /* En móvil deja 1 rem de margen a cada lado. */
+  max-width: 1040px;
+  padding: 0;
+  border: 1px solid var(--borde-oscuro);
+  border-radius: 8px;
+  background: var(--tinta);
+  color: #fff;
+}
+/* ::backdrop es la capa que tapa la página detrás de la ventana. */
+.visor::backdrop {
+  background: rgba(20, 23, 28, 0.85); /* Tinta al 85 %. */
+}
+/* Botón "Cerrar": ícono + texto, al menos 44 px de alto para tocarlo fácil. */
+.visor__cerrar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 4px;
+  color: var(--suave-oscuro);
+}
+.visor__cerrar:hover {
+  background: var(--superficie);
+  color: #fff;
+}
